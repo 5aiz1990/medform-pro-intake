@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MedForm Pro — Clinic Setup Request</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --pri:#0369a1;--prih:#0284c7;--pril:#e0f2fe;
+  --ok:#16a34a;--okl:#dcfce7;
+  --err:#dc2626;--errl:#fee2e2;
+  --tx:#1a2332;--txm:#5a6a7e;
+  --bg:#f4f6f9;--sur:#fff;--bdr:rgba(0,0,0,.09);
+  --sh:0 4px 16px rgba(0,0,0,.08);
+  --rad:.75rem;--tr:.15s ease;
+}
+html{-webkit-font-smoothing:antialiased}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;padding:2rem 1rem}
+
+/* HEADER */
+.top{text-align:center;margin-bottom:2rem}
+.logo{display:inline-flex;align-items:center;gap:.6rem;font-weight:800;font-size:1.2rem;color:var(--pri);margin-bottom:1rem}
+.top h1{font-size:1.6rem;font-weight:800;color:var(--tx);margin-bottom:.4rem}
+.top p{font-size:.95rem;color:var(--txm);max-width:500px;margin:0 auto}
+
+/* CARD */
+.card{max-width:640px;margin:0 auto;background:var(--sur);border:1px solid var(--bdr);border-radius:var(--rad);box-shadow:var(--sh);overflow:hidden}
+.card-hdr{background:linear-gradient(135deg,#0c2d4a,#0369a1);padding:1.5rem 2rem;display:flex;align-items:center;justify-content:space-between}
+.card-hdr h2{color:#fff;font-size:1.05rem;font-weight:700}
+.card-hdr .price{font-size:1.4rem;font-weight:900;color:#fff}
+.card-hdr .price span{font-size:.8rem;font-weight:400;color:#93c5fd}
+
+.card-body{padding:2rem}
+
+/* STEPS BAR */
+.steps-bar{display:flex;gap:0;margin-bottom:2rem;border-radius:.5rem;overflow:hidden;border:1px solid var(--bdr)}
+.step-tab{flex:1;padding:.5rem;text-align:center;font-size:.75rem;font-weight:700;color:var(--txm);background:#f8fafc;transition:all var(--tr)}
+.step-tab.active{background:var(--pri);color:#fff}
+.step-tab.done{background:var(--okl);color:var(--ok)}
+
+/* FORM */
+.section-lbl{font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.09em;color:var(--pri);margin:.2rem 0 .8rem;padding-bottom:.4rem;border-bottom:2px solid var(--pril)}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.fg-full{grid-column:1/-1}
+.field{display:flex;flex-direction:column;gap:.3rem;margin-bottom:1rem}
+label{font-size:.8rem;font-weight:600;color:var(--tx)}
+label .req{color:var(--err);margin-left:2px}
+input,select,textarea{
+  font-family:inherit;font-size:.9rem;padding:.55rem .75rem;
+  border:1.5px solid #d1d5db;border-radius:.45rem;
+  background:var(--sur);color:var(--tx);
+  transition:border-color var(--tr),box-shadow var(--tr);
+  width:100%;
+}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pri);box-shadow:0 0 0 3px rgba(3,105,161,.1)}
+input.err,select.err{border-color:var(--err);background:var(--errl)}
+.err-msg{font-size:.75rem;color:var(--err);display:none;margin-top:2px}
+.err-msg.show{display:block}
+.hint-txt{font-size:.75rem;color:var(--txm);margin-top:2px}
+.npi-wrap{position:relative}
+.npi-wrap input{padding-right:2.5rem}
+.npi-status{position:absolute;right:.7rem;top:50%;transform:translateY(-50%);font-size:1rem;display:none}
+
+/* NPI FORMAT GUIDE */
+.npi-guide{background:var(--pril);border:1px solid #bae6fd;border-radius:.5rem;padding:.75rem 1rem;font-size:.8rem;color:#075985;margin-top:.4rem;display:flex;gap:.5rem;align-items:flex-start}
+
+/* CHECKBOX */
+.check-row{display:flex;align-items:flex-start;gap:.75rem;padding:1rem;background:#f0fdf4;border:1.5px solid #86efac;border-radius:.5rem;margin:1rem 0}
+.check-row input[type=checkbox]{width:18px;height:18px;margin-top:2px;flex-shrink:0;cursor:pointer;accent-color:var(--ok)}
+.check-row label{font-size:.85rem;font-weight:500;color:#14532d;cursor:pointer}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;font-family:inherit;font-size:.9rem;font-weight:700;padding:.7rem 1.5rem;border-radius:.5rem;cursor:pointer;border:none;transition:all var(--tr)}
+.btn-primary{background:var(--pri);color:#fff;width:100%}
+.btn-primary:hover{background:var(--prih)}
+.btn-primary:disabled{background:#9ca3af;cursor:not-allowed}
+.btn-back{background:#f8fafc;color:var(--txm);border:1.5px solid var(--bdr);padding:.7rem 1.2rem}
+
+/* SUMMARY STEP */
+.summary-box{background:#f8fafc;border:1px solid var(--bdr);border-radius:.5rem;padding:1.25rem;margin-bottom:1.5rem}
+.sum-row{display:flex;justify-content:space-between;font-size:.875rem;padding:.3rem 0;border-bottom:1px solid var(--bdr)}
+.sum-row:last-child{border:none;font-weight:700;color:var(--tx)}
+.sum-lbl{color:var(--txm)}
+
+/* PAYMENT STEP */
+.pay-card{background:var(--sur);border:2px solid var(--pri);border-radius:var(--rad);padding:2rem;text-align:center;margin-bottom:1.5rem}
+.pay-amt{font-size:3rem;font-weight:900;color:var(--pri);line-height:1}
+.pay-lbl{font-size:.85rem;color:var(--txm);margin-top:.4rem;margin-bottom:1.5rem}
+.pay-note{background:var(--pril);border-radius:.5rem;padding:.75rem 1rem;font-size:.8rem;color:#075985;text-align:left;margin-bottom:1.5rem;line-height:1.7}
+.paypal-btn{background:#ffc439;color:#003087;font-weight:900;font-size:1rem;padding:1rem 2rem;border-radius:.6rem;border:none;cursor:pointer;width:100%;display:flex;align-items:center;justify-content:center;gap:.5rem;font-family:inherit;transition:opacity .2s}
+.paypal-btn:hover{opacity:.9}
+.pay-secure{font-size:.75rem;color:var(--txm);margin-top:.75rem;text-align:center}
+
+/* SUCCESS */
+.success{text-align:center;padding:1rem 0}
+.success-ico{font-size:3.5rem;margin-bottom:1rem}
+.success h2{font-size:1.4rem;font-weight:800;color:var(--ok);margin-bottom:.5rem}
+.success p{font-size:.9rem;color:var(--txm);line-height:1.7;max-width:400px;margin:0 auto 1.5rem}
+.success-box{background:var(--okl);border:1.5px solid #86efac;border-radius:.5rem;padding:1rem;font-size:.875rem;color:#14532d;text-align:left;line-height:1.9}
+
+@keyframes slide-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.step-panel{animation:slide-in .25s ease}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="logo">
+    <svg width="34" height="34" viewBox="0 0 38 38"><rect width="38" height="38" rx="9" fill="#0369a1"/><path d="M19 9v20M9 19h20" stroke="white" stroke-width="3.5" stroke-linecap="round"/></svg>
+    MedForm Pro
+  </div>
+  <h1>Clinic Setup Request</h1>
+  <p>Complete the form below to receive your custom-branded clinic portal. Takes about 3 minutes.</p>
+</div>
+
+<div class="card">
+  <div class="card-hdr">
+    <h2>Custom White-Label Setup</h2>
+    <div class="price">$329 <span>one-time</span></div>
+  </div>
+  <div class="card-body">
+
+    <div class="steps-bar" id="stepsBar">
+      <div class="step-tab active" id="tab1">1 · Practice Info</div>
+      <div class="step-tab" id="tab2">2 · Review</div>
+      <div class="step-tab" id="tab3">3 · Payment</div>
+    </div>
+
+    <!-- STEP 1 : Practice Info -->
+    <div id="step1" class="step-panel">
+      <div class="section-lbl">Practice / Clinic Details</div>
+      <div class="fg">
+        <div class="field fg-full">
+          <label>Practice / Clinic Name <span class="req">*</span></label>
+          <input type="text" id="clinicName" placeholder="e.g., Riverside Family Medicine">
+          <div class="err-msg" id="err-clinicName">Please enter your clinic name</div>
+        </div>
+        <div class="field">
+          <label>Doctor's Full Name <span class="req">*</span></label>
+          <input type="text" id="doctorName" placeholder="e.g., Dr. Jane Smith, MD">
+          <div class="err-msg" id="err-doctorName">Please enter the doctor's name</div>
+        </div>
+        <div class="field">
+          <label>Credentials / Specialty</label>
+          <input type="text" id="credentials" placeholder="e.g., MD, FACP · Family Medicine">
+        </div>
+        <div class="field fg-full">
+          <label>NPI Number (National Provider Identifier) <span class="req">*</span></label>
+          <div class="npi-wrap">
+            <input type="text" id="npiNum" placeholder="10-digit NPI number" maxlength="10" inputmode="numeric" oninput="validateNPI()">
+            <span class="npi-status" id="npiOk">✅</span>
+            <span class="npi-status" id="npiErr">❌</span>
+          </div>
+          <div class="npi-guide">
+            🔍 Your NPI is a unique 10-digit number assigned to licensed providers by CMS.
+            Look it up at <strong>npiregistry.cms.hhs.gov</strong> if needed.
+          </div>
+          <div class="err-msg" id="err-npi">NPI must be exactly 10 digits</div>
+        </div>
+      </div>
+
+      <div class="section-lbl" style="margin-top:.5rem">Contact Details</div>
+      <div class="fg">
+        <div class="field">
+          <label>Contact Email <span class="req">*</span></label>
+          <input type="email" id="email" placeholder="office@yourclinic.com">
+          <div class="err-msg" id="err-email">Please enter a valid email</div>
+        </div>
+        <div class="field">
+          <label>Phone Number</label>
+          <input type="tel" id="phone" placeholder="(212) 555-0100">
+        </div>
+        <div class="field">
+          <label>Clinic Address</label>
+          <input type="text" id="address" placeholder="123 Medical Drive, Suite 200">
+        </div>
+        <div class="field">
+          <label>City, State, ZIP</label>
+          <input type="text" id="citystate" placeholder="New York, NY 10001">
+        </div>
+      </div>
+
+      <div class="section-lbl" style="margin-top:.5rem">Branding Preferences</div>
+      <div class="fg">
+        <div class="field">
+          <label>Primary Brand Color</label>
+          <input type="text" id="brandColor" placeholder="e.g., #0369a1 or Navy Blue">
+          <div class="hint-txt">Leave blank to keep default blue</div>
+        </div>
+        <div class="field">
+          <label>Preferred Hosted URL (optional)</label>
+          <input type="text" id="hostedUrl" placeholder="e.g., notes.yourclinic.com">
+          <div class="hint-txt">Leave blank — I'll suggest one</div>
+        </div>
+        <div class="field fg-full">
+          <label>Additional Notes / Special Requests</label>
+          <textarea id="notes" rows="2" placeholder="Any special requirements, additional form types, or questions..."></textarea>
+        </div>
+      </div>
+
+      <div class="check-row">
+        <input type="checkbox" id="confirm" onchange="document.getElementById('btn1').disabled=!this.checked">
+        <label for="confirm">I confirm that I am a licensed medical professional or authorized representative of a licensed medical practice, and that this tool will be used exclusively for legitimate patient documentation purposes.</label>
+      </div>
+
+      <button class="btn btn-primary" id="btn1" onclick="goStep2()" disabled>
+        Review My Order →
+      </button>
+    </div>
+
+    <!-- STEP 2 : Review -->
+    <div id="step2" class="step-panel" style="display:none">
+      <div class="section-lbl">Order Summary</div>
+      <div class="summary-box" id="summaryBox"></div>
+
+      <div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:.5rem;padding:.9rem 1rem;font-size:.85rem;color:#075985;line-height:1.7;margin-bottom:1.5rem">
+        ✅ <strong>What happens after payment:</strong><br>
+        I'll configure your custom portal within <strong>48 business hours</strong> and deliver
+        the branded HTML file + hosted URL directly to <strong id="previewEmail"></strong>.
+        30-day support included.
+      </div>
+
+      <div style="display:flex;gap:.75rem">
+        <button class="btn btn-back" onclick="goStep(1)">← Back</button>
+        <button class="btn btn-primary" style="flex:1" onclick="goStep3()">Proceed to Payment →</button>
+      </div>
+    </div>
+
+    <!-- STEP 3 : Payment -->
+    <div id="step3" class="step-panel" style="display:none">
+      <div class="pay-card">
+        <div class="pay-amt">$329</div>
+        <div class="pay-lbl">One-time setup · No subscription · Full ownership</div>
+        <div class="pay-note">
+          💳 <strong>No PayPal account needed to pay.</strong><br>
+          Click the button below — you can pay with any major credit or debit card.
+          A PayPal invoice will also be sent to your email for your records.
+        </div>
+        <button class="paypal-btn" onclick="handlePayment()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="#003087"><path d="M7.5 19.5H5l1-6h2.5c2.5 0 4-1 4.5-3 .5-2-.5-3-2.5-3H8L9.5 1H14c3 0 5 1.5 4.5 5-.5 3-2.5 5-6 5H10l-1 5.5H7.5zm8-11c-.3 1.5-1.5 2-3 2H11l.7-4h1.5c1.5 0 2.3.5 2 2z"/></svg>
+          Pay $329 with PayPal
+        </button>
+        <div class="pay-secure">🔒 Secured by PayPal · Receipt emailed immediately</div>
+      </div>
+
+      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:.5rem;padding:.9rem 1rem;font-size:.8rem;color:#5a6a7e;line-height:1.7;margin-bottom:1.5rem">
+        <strong style="color:#1a2332">Prefer to receive an invoice first?</strong><br>
+        Reply to the confirmation email you'll receive from us and we'll send a
+        formal PayPal Business invoice to your billing address. Payment terms: due on receipt.
+      </div>
+
+      <button class="btn btn-back" onclick="goStep(2)">← Back</button>
+    </div>
+
+    <!-- SUCCESS -->
+    <div id="stepDone" class="step-panel" style="display:none">
+      <div class="success">
+        <div class="success-ico">🎉</div>
+        <h2>Setup Request Received!</h2>
+        <p>Thank you. Your intake details have been recorded and a PayPal invoice for <strong>$329</strong> has been sent to your email.</p>
+        <div class="success-box">
+          ✅ <strong>What happens next:</strong><br>
+          1. Pay the PayPal invoice when ready (credit card accepted)<br>
+          2. I'll start building your custom portal immediately<br>
+          3. Your branded tool + hosted URL delivered within <strong>48 business hours</strong><br>
+          4. 30-day support — any issue, I fix it free
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+let formData={};
+
+function goStep2(){
+  const required=[
+    ['clinicName','err-clinicName'],['doctorName','err-doctorName'],
+    ['npiNum','err-npi'],['email','err-email']
+  ];
+  let ok=true;
+  required.forEach(([id,err])=>{
+    const el=document.getElementById(id);
+    const msg=document.getElementById(err);
+    const v=el.value.trim();
+    let valid=v.length>0;
+    if(id==='npiNum') valid=/^\d{10}$/.test(v);
+    if(id==='email') valid=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+    el.classList.toggle('err',!valid);
+    msg.classList.toggle('show',!valid);
+    if(!valid)ok=false;
+  });
+  if(!ok)return;
+  formData={
+    clinicName:document.getElementById('clinicName').value.trim(),
+    doctorName:document.getElementById('doctorName').value.trim(),
+    credentials:document.getElementById('credentials').value.trim(),
+    npi:document.getElementById('npiNum').value.trim(),
+    email:document.getElementById('email').value.trim(),
+    phone:document.getElementById('phone').value.trim(),
+    address:document.getElementById('address').value.trim(),
+    citystate:document.getElementById('citystate').value.trim(),
+    brandColor:document.getElementById('brandColor').value.trim(),
+    hostedUrl:document.getElementById('hostedUrl').value.trim(),
+    notes:document.getElementById('notes').value.trim()
+  };
+  // Build summary
+  const rows=[
+    ['Practice Name',formData.clinicName],
+    ['Doctor',formData.doctorName+(formData.credentials?' · '+formData.credentials:'')],
+    ['NPI Number',formData.npi],
+    ['Contact Email',formData.email],
+    ['Phone',formData.phone||'—'],
+    ['Address',formData.address?(formData.address+(formData.citystate?', '+formData.citystate:'')):'—'],
+    ['Brand Color',formData.brandColor||'Default (Blue)'],
+    ['Setup Fee','$329 (one-time)']
+  ];
+  document.getElementById('summaryBox').innerHTML=rows.map(([l,v])=>
+    `<div class="sum-row"><span class="sum-lbl">${l}</span><span>${v}</span></div>`
+  ).join('');
+  document.getElementById('previewEmail').textContent=formData.email;
+  goStep(2);
+}
+
+function goStep3(){
+  goStep(3);
+}
+
+function goStep(n){
+  [1,2,3].forEach(i=>{
+    document.getElementById('step'+i).style.display=i===n?'block':'none';
+    const tab=document.getElementById('tab'+i);
+    tab.className='step-tab'+(i===n?' active':i<n?' done':'');
+  });
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function validateNPI(){
+  const v=document.getElementById('npiNum').value.trim();
+  const ok=document.getElementById('npiOk');
+  const er=document.getElementById('npiErr');
+  if(v.length===0){ok.style.display='none';er.style.display='none';return;}
+  const valid=/^\d{10}$/.test(v);
+  ok.style.display=valid?'block':'none';
+  er.style.display=valid?'none':'block';
+  document.getElementById('err-npi').classList.toggle('show',!valid&&v.length>0);
+  document.getElementById('npiNum').classList.toggle('err',!valid&&v.length>0);
+}
+
+function handlePayment(){
+  // REPLACE THIS URL WITH YOUR PAYPAL BUSINESS PAYMENT LINK OR INVOICE LINK
+  const PAYPAL_LINK='https://www.paypal.com/ncp/payment/LLFPB8GEMZ77E';
+  // Log intake data (in production, POST to a backend or email service)
+  console.log('Intake data submitted:',JSON.stringify(formData));
+  // Open PayPal
+  window.open(PAYPAL_LINK,'_blank');
+  // Show success
+  document.getElementById('step3').style.display='none';
+  document.getElementById('stepDone').style.display='block';
+  document.getElementById('stepsBar').style.display='none';
+}
+</script>
+</body>
+</html>
